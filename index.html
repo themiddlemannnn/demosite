@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Store — Everyday Wear</title>
+<meta name="description" content="A minimalist fashion storefront prototype with everyday clothing, bags and shoes.">
+<meta name="theme-color" content="#fbfaf6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1f1e;--mut:#6b706d;--line:#e4e6e3;--bg:#fff;--soft:#f3f4f2;--acc:#111;--red:#b3261e}
+*{box-sizing:border-box;margin:0}
+body{font-family:Jost,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;background:#fffffff2;border-bottom:1px solid var(--line);z-index:10}
+.bar{display:flex;align-items:center;justify-content:space-between;height:62px}
+.logo{font-weight:600;font-size:22px;letter-spacing:-.5px}
+.cartbtn{border:1px solid var(--ink);background:none;border-radius:99px;padding:7px 16px;font-weight:500}
+.cartbtn b{background:var(--ink);color:#fff;border-radius:99px;padding:0 8px;margin-left:6px;font-size:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:end;padding:44px 0 28px}
+.hero h1{font-size:clamp(34px,6vw,60px);line-height:1.02;font-weight:500;letter-spacing:-1.5px}
+.hero p{color:var(--mut);max-width:360px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0;border-top:1px solid var(--line);scrollbar-width:none}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 16px;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 16px;padding:14px 0 60px}
+.card{text-align:left;background:none;border:0;padding:0}
+.ph{position:relative;aspect-ratio:4/5;background:var(--soft);overflow:hidden;border-radius:4px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.noimg::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;text-align:center;padding:10px}
+.tag{position:absolute;left:8px;top:8px;background:#fff;border-radius:3px;padding:2px 8px;font-size:13px;font-weight:500}
+.tag.out{background:var(--ink);color:#fff}.tag.low{color:var(--red)}
+.card.sold .ph img{opacity:.45}
+.card h3{font-size:15px;font-weight:500;margin-top:9px}
+.card .pr{color:var(--mut);font-size:15px}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:#fff;z-index:30;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-8px 0 30px #0002}
+.drawer.open{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:600;font-size:18px}
+.x{background:none;border:0;font-size:26px;line-height:1}
+.db{flex:1;overflow:auto;padding:6px 20px}
+.df{padding:16px 20px;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:64px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .ph{aspect-ratio:1;width:64px}
+.q{display:inline-flex;border:1px solid var(--line);border-radius:4px;margin-top:6px}
+.q button{border:0;background:none;width:28px}.q span{min-width:24px;text-align:center}
+.rm{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;margin-left:10px}
+.btn{width:100%;background:var(--acc);color:#fff;border:0;border-radius:4px;padding:13px;font-weight:500}
+.btn:disabled{background:#b9bdba;cursor:not-allowed}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--ink)}
+.tot{display:flex;justify-content:space-between;margin-bottom:6px}
+.scrim{position:fixed;inset:0;background:#0007;z-index:20;display:none}.scrim.on{display:block}
+dialog{border:0;border-radius:8px;padding:0;max-width:min(860px,94vw);width:100%;max-height:92vh;overflow:auto}
+dialog::backdrop{background:#0007}
+.pd{display:grid;grid-template-columns:1fr 1fr}
+.pd .info{padding:26px}
+.pd h2{font-size:26px;font-weight:500;letter-spacing:-.5px}
+.sizes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.sz{border:1px solid var(--line);background:none;border-radius:4px;min-width:44px;padding:8px}
+.sz.on{border-color:var(--ink);background:var(--ink);color:#fff}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;border:1px solid #c9ccc9;border-radius:4px;padding:11px;background:#fff}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{margin-bottom:12px}
+.co{padding:26px;display:grid;grid-template-columns:1.3fr 1fr;gap:30px}
+.co h3{font-size:17px;margin:6px 0 12px}
+.sum{background:var(--soft);padding:18px;border-radius:6px;align-self:start}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.mail{border:1px solid var(--line);border-radius:6px;padding:16px;margin:14px 0;font-size:14px;background:#fff}
+.mail .h{color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:14px}
+footer a{color:inherit}
+#admin{display:none;padding:30px 0 60px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0 30px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td input{width:70px;padding:5px}
+.pill{border-radius:99px;padding:1px 10px;font-size:13px;background:#e4e6e3;color:var(--ink)}
+.pill.o{background:#f6dcda;color:var(--red)}.pill.l{background:#fbefd0;color:#7a5600}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:50;display:none;font-size:15px}
+.banner{background:var(--ink);color:#fff;text-align:center;font-size:13px;padding:6px}
+.search{flex:1;max-width:400px;margin:0 18px}
+.search input{border-radius:99px;padding:9px 18px;background:var(--soft);border-color:transparent}
+.hero{align-items:center}.hero .ph{aspect-ratio:5/4}
+#chips{scroll-margin-top:70px}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:6px}
+.tools select{width:auto;padding:7px 10px}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid var(--line);padding:22px 0 44px;font-size:14px;color:var(--mut)}
+.trust b{display:block;color:var(--ink);font-weight:500;font-size:16px}
+.fcols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:24px;padding-bottom:22px}
+.fcols h4{color:var(--ink);font-weight:500;margin-bottom:8px;font-size:16px}
+.fcols a{display:block;margin-bottom:5px;text-decoration:none}
+.pay{display:grid;gap:8px;margin-bottom:14px}
+.po{display:flex;gap:10px;align-items:center;border:1px solid #c9ccc9;border-radius:4px;padding:12px;cursor:pointer;color:var(--ink);font-size:16px;margin:0}
+.po input{width:auto}
+.po:has(input:checked){border-color:var(--acc);background:#f3f4f2}
+.bank{background:var(--soft);border-radius:6px;padding:14px;font-size:15px;margin-bottom:12px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 0}
+.pd{position:relative}
+.xb{position:absolute;top:10px;right:10px;background:#fff;border-radius:50%;width:38px;height:38px;z-index:2;border:1px solid var(--line)}
+.f2.k{grid-template-columns:1fr 1fr}
+@media(max-width:800px){
+.wrap{padding:0 14px}
+.bar{flex-wrap:wrap;height:auto;padding:10px 0;gap:8px}
+.search{order:3;flex-basis:100%;max-width:none;margin:0}
+.grid{grid-template-columns:repeat(2,1fr);gap:20px 10px}
+.hero{grid-template-columns:1fr;padding:18px 0 16px;gap:16px}
+.hero .ph{order:-1;aspect-ratio:16/10}
+.trust{grid-template-columns:1fr;gap:12px}
+.fcols{grid-template-columns:1fr 1fr}.fcols>div:first-child{grid-column:1/-1}
+.pd,.co{grid-template-columns:1fr}
+.pd .ph{aspect-ratio:1;border-radius:0}
+.pd .info{padding:18px}.co{padding:16px;gap:18px}
+.f2{grid-template-columns:1fr}
+dialog{max-width:100vw;width:100%;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+.toast{width:max-content;max-width:90vw;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- Prototype storefront refresh ---- */
+:root{--ink:#171717;--mut:#707070;--line:#e5e5e2;--bg:#fbfaf8;--soft:#f1f1ef;--acc:#171717;--red:#a3443b;--warm:#e8e7e4}
+body{background:var(--bg);color:var(--ink);letter-spacing:.005em}
+.wrap{max-width:1240px;padding-left:28px;padding-right:28px}
+.banner{background:#181818;color:#fff;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:7px 12px}
+header{background:#fbfaf6f2;border-color:var(--line);backdrop-filter:blur(14px)}
+.bar{height:auto;min-height:74px;display:grid;grid-template-columns:1fr minmax(240px,380px) auto;gap:20px;align-items:center}
+.brand-lockup{display:flex;flex-direction:column;line-height:1.1;text-decoration:none;color:inherit}
+.logo{font-size:22px;font-weight:600;letter-spacing:-.06em}
+.brand-note{font-size:9px;letter-spacing:.16em;color:var(--mut);margin-top:5px}
+.search{grid-column:2;grid-row:1;margin:0;max-width:none}
+.search input{background:#f0f0eb;border:1px solid transparent;padding:10px 16px;font-size:14px}
+.search input:focus{background:#fff;border-color:#c6d0c7}
+.cartbtn{justify-self:end;border-color:#cfd4ce;padding:8px 15px;font-size:14px}
+.cartbtn b{background:var(--acc);min-width:24px;display:inline-grid;place-items:center}
+.hero{grid-template-columns:.9fr 1.1fr;gap:clamp(28px,6vw,82px);padding:58px 0 52px;align-items:center}
+.hero-copy{max-width:490px}
+.eyebrow,.kicker,.card-category{font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(42px,5.7vw,72px);line-height:.98;font-weight:500;letter-spacing:-.065em;margin-top:16px;max-width:520px}
+.hero p{font-size:17px;line-height:1.65;color:var(--mut);max-width:390px}
+.hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:24px}
+.hero-actions .note{margin:0;max-width:220px;font-size:11px}
+.hero .ph{aspect-ratio:1.04;border-radius:8px;background:#e8e5dc;order:0}
+.hero .ph img{object-position:center 36%}
+.btn{background:var(--acc);border-radius:3px;letter-spacing:.02em;transition:background .18s,transform .18s}
+.btn:hover{background:#000;transform:translateY(-1px)}
+.shop-intro{display:flex;align-items:end;justify-content:space-between;gap:24px;padding:20px 0 18px;border-top:1px solid var(--line)}
+.shop-intro h2{font-weight:500;font-size:clamp(26px,3.5vw,38px);letter-spacing:-.05em;line-height:1.05;margin-top:7px}
+.shop-intro>p{max-width:320px;font-size:13px;color:var(--mut);margin-bottom:2px}
+.chips{border-top:0;padding:6px 0 14px;gap:7px}
+.chip{border-color:#dfe2dc;border-radius:3px;padding:6px 13px;font-size:13px;color:#505851;transition:background .16s,border-color .16s,color .16s}
+.chip:hover{border-color:#9eac9f}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tools{border-bottom:1px solid var(--line);padding:0 0 10px}
+.tools select{background:transparent;border:0;border-bottom:1px solid #d9ddd6;border-radius:0;padding:5px 24px 5px 6px;font-size:12px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 18px;padding:22px 0 64px}
+.card{display:block;width:100%;color:var(--ink);text-align:left;min-width:0}
+.card-media{position:relative;overflow:hidden;background:#efeee8;border-radius:5px}
+.card .ph{aspect-ratio:4/5;background:#efeee8;border-radius:5px}
+.card .ph img{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.035)}
+.card-body{display:flex;align-items:end;justify-content:space-between;gap:10px;padding-top:10px}
+.card-category{font-size:9px;letter-spacing:.12em;color:#858d85}
+.card h3{font-size:15px;font-weight:500;line-height:1.3;margin-top:3px}
+.card .pr{font-size:13px;color:var(--ink);white-space:nowrap;font-weight:500;padding-bottom:1px}
+.tag{left:9px;top:9px;padding:4px 8px;font-size:10px;letter-spacing:.035em;box-shadow:0 1px 4px #0000000d}
+.tag.out{background:#343b36}.tag.low{color:#965044}
+.trust{grid-template-columns:repeat(3,1fr);gap:12px;border:0;padding:0 0 64px;color:var(--mut)}
+.trust-card{display:flex;gap:14px;align-items:flex-start;padding:19px;border:1px solid var(--line);border-radius:5px;background:#fffefa}
+.trust-icon{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;background:#ededeb;color:var(--acc);border-radius:50%;font-size:9px;font-weight:600}
+.trust b{font-size:14px;font-weight:500;margin-bottom:3px}
+.trust p{font-size:12px;line-height:1.5;margin:0}
+footer{background:#f0efe9;border-color:#e1e2dc;padding:36px 0 20px}
+.fcols{grid-template-columns:1.5fr 1fr 1fr 1fr;gap:32px;padding-bottom:28px}
+.fcols h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:10px}
+.fcols a{font-size:13px;text-decoration:none}.fcols a:hover{text-decoration:underline;color:var(--ink)}
+.footer-note{font-size:12px;line-height:1.55;max-width:300px;margin-top:8px}
+.footer-bottom{border-top:1px solid #dfe0d9;padding-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:11px}
+.prototype-label{display:inline-flex;align-items:center;gap:6px;color:#626262;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.prototype-label::before{content:"";width:6px;height:6px;border-radius:50%;background:#818181}
+.empty{padding:72px 0;font-size:14px}
+dialog{box-shadow:0 24px 90px #2025212b}
+.pd .ph{background:#efeee8}
+.pd .info{padding:32px}
+.pd h2{font-size:30px;letter-spacing:-.055em;line-height:1.1}
+.sizes .sz{border-color:#dfe2dc;border-radius:3px}
+.sizes .sz:hover{border-color:#777}
+.co{padding:32px}
+.co h2{letter-spacing:-.05em}
+.sum,.bank{background:#f1f0ea;border-radius:4px}
+.mail{border-color:var(--line);border-radius:4px}
+.drawer{box-shadow:-14px 0 50px #20252124}
+.dh{font-weight:500;letter-spacing:-.02em}
+.line .ph{border-radius:3px}
+.rm{font-size:12px}
+.toast{font-size:13px;border-radius:4px}
+@media(max-width:900px){
+.wrap{padding-left:22px;padding-right:22px}
+.hero{gap:32px;padding:42px 0 38px}
+.hero h1{font-size:clamp(40px,6vw,58px)}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 14px}
+.fcols{grid-template-columns:1.3fr 1fr 1fr}.fcols>div:first-child{grid-column:1/-1}
+}
+@media(max-width:640px){
+.wrap{padding-left:17px;padding-right:17px}
+.banner{font-size:9px;letter-spacing:.07em;padding:7px 8px}
+.bar{grid-template-columns:1fr auto;min-height:0;padding:12px 0 13px;gap:10px 14px}
+.brand-lockup{grid-column:1;grid-row:1}.logo{font-size:20px}
+.cartbtn{grid-column:2;grid-row:1;padding:7px 12px;font-size:13px}
+.search{grid-column:1/-1;grid-row:2}
+.search input{padding:9px 14px;font-size:13px}
+.hero{grid-template-columns:1fr;gap:18px;padding:25px 0 34px}
+.hero-copy{max-width:none}
+.hero h1{font-size:clamp(42px,12vw,58px);max-width:460px;margin-top:11px}
+.hero p{font-size:15px;max-width:390px;margin:12px 0 0!important}
+.hero-actions{margin-top:18px;gap:12px}
+.hero-actions .btn{padding:12px 17px!important}
+.hero-actions .note{font-size:10px;max-width:175px}
+.hero .ph{aspect-ratio:1.12;border-radius:5px}
+.hero .ph img{object-position:center 33%}
+.shop-intro{align-items:start;flex-direction:column;gap:6px;padding:18px 0 13px}
+.shop-intro>p{font-size:12px}
+.chips{margin-right:-17px;padding:6px 17px 13px 0;gap:6px}
+.chip{padding:6px 11px;font-size:12px}
+.tools{align-items:center}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 10px;padding:16px 0 44px}
+.card .ph{aspect-ratio:4/5;border-radius:4px}
+.card-body{align-items:start;flex-direction:column;gap:5px;padding-top:8px}
+.card h3{font-size:13px}
+.card .pr{font-size:12px}
+.card-category{font-size:8px}
+.tag{left:6px;top:6px;padding:3px 6px;font-size:9px}
+.pd .info,.co{padding:18px}
+.trust{grid-template-columns:1fr;gap:8px;padding-bottom:42px}
+.trust-card{padding:14px}
+.fcols{grid-template-columns:1fr 1fr;gap:22px 16px;padding-bottom:22px}
+.fcols>div:first-child{grid-column:1/-1}
+.footer-bottom{align-items:flex-start;flex-direction:column}
+.pd .ph{aspect-ratio:1;border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){.btn,.card .ph img{transition:none!important}}
+</style></head>
+<body>
+<div class="banner">Prototype preview · demo checkout, sample rates &amp; contact details</div>
+<header><div class="wrap bar"><a class="brand-lockup" href="#" onclick="show('shop');return false" aria-label="Your Store home"><span class="logo">Your Store</span><span class="brand-note">EVERYDAY WEAR · DEMO BRAND</span></a>
+<div class="search"><input type="search" placeholder="Search tees, jeans, bags…" oninput="q=this.value;renderShop()" aria-label="Search products"></div>
+<button class="cartbtn" onclick="openCart()" aria-label="Open cart">Cart <b id="cc">0</b></button></div></header>
+
+<main id="shop" class="wrap">
+<section class="hero"><div class="hero-copy"><span class="eyebrow">A considered everyday edit</span><h1>Good pieces.<br>Easy every day.</h1><p>Everyday clothing, bags and shoes, gathered into one simple collection.</p><div class="hero-actions"><a class="btn" style="display:inline-block;width:auto;padding:13px 22px;text-decoration:none;text-align:center" href="#collection">Explore the collection</a><span class="note">Prototype image · swap <code>hero-1.jpg</code> for your own campaign photo.</span></div></div>
+<div class="ph" data-n="Add hero-1 photo here"><img src="hero-1.jpg" data-b="hero-1" data-stock="https://images.pexels.com/photos/3910541/pexels-photo-3910541.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" data-i="0" alt="Fashion model wearing a rust shirt and blue jeans" fetchpriority="high" onerror="nx(this)"></div></section>
+<section class="shop-intro" id="collection"><div><span class="kicker">The edit · demo catalog</span><h2>Shop the collection</h2></div><p>Sample products and stock photos illustrate the layout. Replace them with details and images of your real inventory.</p></section>
+<div class="chips" id="chips"></div>
+<div class="tools"><span class="note" id="rc" style="margin:0"></span><select onchange="so=this.value;renderShop()" aria-label="Sort"><option value="new">Newest</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select></div>
+<div class="grid" id="grid"></div>
+<div class="trust" id="store-info"><div class="trust-card"><span class="trust-icon">01</span><div><b>Delivery preview</b><p>Sample rates: ₦2,500 in Abuja · ₦4,500 elsewhere.</p></div></div><div class="trust-card"><span class="trust-icon">02</span><div><b>Demo checkout</b><p>No real payment is taken; order emails are simulated.</p></div></div><div class="trust-card"><span class="trust-icon">03</span><div><b>Exchange details</b><p>Sample policy copy. Add your real time window and conditions.</p></div></div></div>
+</main>
+
+<main id="admin" class="wrap">
+<h2 style="font-weight:500">Store dashboard</h2>
+<p class="note">This is what the owner sees. Stock drops automatically after each sale; sold-out items are marked on the shop.</p>
+<h3 style="margin-top:22px">Stock</h3><div style="overflow:auto"><table id="stk"></table></div>
+<h3>Orders</h3><div style="overflow:auto"><table id="ord"></table></div>
+<h3>Emails sent to customers</h3><div id="mails"></div>
+<p style="margin-top:24px"><button class="chip" onclick="resetDemo()">Reset demo data</button> <button class="chip" onclick="show('shop')">Back to shop</button></p>
+</main>
+
+<footer><div class="wrap"><div class="fcols"><div><b style="color:var(--ink);font-size:20px;letter-spacing:-.05em">Your Store</b><p class="footer-note">A sample storefront for everyday fashion. Replace the demo brand, product details and store information before launch.</p></div>
+<div><h4>Explore</h4><a href="#chips" onclick="cat='T-shirts';show('shop');return false">T-shirts</a><a href="#chips" onclick="cat='Jeans';show('shop');return false">Jeans</a><a href="#chips" onclick="cat='Bags';show('shop');return false">Bags</a><a href="#chips" onclick="cat='Shoes';show('shop');return false">Shoes</a></div>
+<div><h4>Store information · sample</h4><a href="#store-info">Delivery rates</a><a href="#store-info">Exchange policy</a><a href="#store-info">Payment details</a></div>
+<div><h4>Contact · demo</h4><p class="footer-note">hello@yourstore.ng<br>0800 000 0000<br>Replace with your real contact details.</p></div></div>
+<div class="footer-bottom"><span>© 2026 Your Store · Prototype content · No real payments or emails</span><span class="prototype-label">Demo storefront</span><a href="#admin" onclick="show('admin')">Owner dashboard</a></div></div></footer>
+
+<div class="scrim" id="scrim" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer" aria-label="Cart"><div class="dh">Your cart <button class="x" onclick="closeCart()" aria-label="Close">×</button></div><div class="db" id="cl"></div><div class="df" id="cf"></div></aside>
+<dialog id="pdlg"></dialog><dialog id="cdlg"></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---- EDIT HERE: product data. Replace matching .jpg files beside this HTML to use your own photos. ---- */
+const P=[
+{id:1,n:"Classic crew tee",c:"T-shirts",p:12500,img:"tshirt-1",s:["S","M","L","XL"],st:14,d:"Soft cotton, relaxed fit. Easy to wear every day."},
+{id:2,n:"Oversized graphic tee",c:"T-shirts",p:15000,img:"tshirt-2",s:["S","M","L","XL"],st:3,d:"Heavy cotton with a roomy cut."},
+{id:3,n:"Straight-leg jeans",c:"Jeans",p:28000,img:"jeans-1",s:["28","30","32","34","36"],st:9,d:"Mid-rise denim that holds its shape."},
+{id:4,n:"Washed blue jeans",c:"Jeans",p:30000,img:"jeans-2",s:["28","30","32","34","36"],st:0,d:"Light wash, slightly tapered."},
+{id:5,n:"Tailored trousers",c:"Trousers",p:32000,img:"trouser-1",s:["30","32","34","36"],st:6,d:"Clean lines for the office or an evening out."},
+{id:6,n:"Wide-leg trousers",c:"Trousers",p:29500,img:"trouser-2",s:["S","M","L"],st:11,d:"Flowing fit with a high waist."},
+{id:7,n:"Cargo trousers",c:"Trousers",p:27000,img:"trouser-3",s:["30","32","34","36"],st:2,d:"Roomy pockets, sturdy fabric."},
+{id:8,n:"Linen trousers",c:"Trousers",p:26000,img:"trouser-4",s:["30","32","34"],st:8,d:"Light and breathable for hot days."},
+{id:9,n:"Leather tote bag",c:"Bags",p:55000,img:"bag-1",s:null,st:5,d:"Roomy enough for a laptop and a lunch."},
+{id:10,n:"Mini crossbody bag",c:"Bags",p:38000,img:"bag-2",s:null,st:12,d:"Small, light, with an adjustable strap."},
+{id:11,n:"White sneakers",c:"Shoes",p:42000,img:"shoe-1",s:["40","41","42","43","44"],st:10,d:"Everyday sneakers that go with anything."},
+{id:12,n:"Block heel sandals",c:"Shoes",p:36000,img:"shoe-2",s:["37","38","39","40","41"],st:1,d:"Comfortable heel, secure ankle strap."}
+];
+// Free Pexels stock-photo fallbacks. Matching local files (for example bag-1.jpg) always take priority.
+const STOCK={
+ "tshirt-1":"https://images.pexels.com/photos/18186106/pexels-photo-18186106.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "tshirt-2":"https://images.pexels.com/photos/36908588/pexels-photo-36908588.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "jeans-1":"https://images.pexels.com/photos/17265364/pexels-photo-17265364.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "jeans-2":"https://images.pexels.com/photos/10133274/pexels-photo-10133274.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "trouser-1":"https://images.pexels.com/photos/19921644/pexels-photo-19921644.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "trouser-2":"https://images.pexels.com/photos/15302312/pexels-photo-15302312.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "trouser-3":"https://images.pexels.com/photos/5366340/pexels-photo-5366340.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "trouser-4":"https://images.pexels.com/photos/7880056/pexels-photo-7880056.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "bag-1":"https://images.pexels.com/photos/22432991/pexels-photo-22432991.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "bag-2":"https://images.pexels.com/photos/39969363/pexels-photo-39969363.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "shoe-1":"https://images.pexels.com/photos/41017800/pexels-photo-41017800.jpeg?auto=compress&cs=tinysrgb&w=900",
+ "shoe-2":"https://images.pexels.com/photos/31450737/pexels-photo-31450737.jpeg?auto=compress&cs=tinysrgb&w=900"
+};
+const STATES="Abia,Adamawa,Akwa Ibom,Anambra,Bauchi,Bayelsa,Benue,Borno,Cross River,Delta,Ebonyi,Edo,Ekiti,Enugu,FCT Abuja,Gombe,Imo,Jigawa,Kaduna,Kano,Katsina,Kebbi,Kogi,Kwara,Lagos,Nasarawa,Niger,Ogun,Ondo,Osun,Oyo,Plateau,Rivers,Sokoto,Taraba,Yobe,Zamfara".split(",");
+const fee=s=>s==="FCT Abuja"?2500:4500; // placeholder delivery rates
+const N=v=>"₦"+v.toLocaleString("en-NG");
+const KEY="store-proto-v1";
+let S,cart=[],cat="All",sel=null,qty=1,q="",so="new",GT=0;
+function list(){let l=P.filter(p=>(cat=="All"||p.c==cat)&&(p.n+" "+p.c).toLowerCase().includes(q.trim().toLowerCase()));
+ if(so=="lo")l.sort((a,b)=>a.p-b.p);if(so=="hi")l.sort((a,b)=>b.p-a.p);if(so=="new")l.reverse();return l}
+const $=id=>document.getElementById(id);
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(!S||!S.stock){S={stock:{},orders:[],mails:[]};P.forEach(p=>S.stock[p.id]=p.st)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+const prod=id=>P.find(p=>p.id==id);
+function img(p){return `<div class="ph" data-n="${p.n}"><img src="${p.img}.jpg" data-b="${p.img}" data-stock="${STOCK[p.img]}" data-i="0" alt="${p.n}" onerror="nx(this)"></div>`}
+function nx(e){const x=["jpg","jpeg","png","webp","avif"];let i=+e.dataset.i+1;
+ if(i<x.length){e.dataset.i=i;e.src=e.dataset.b+"."+x[i]}else if(e.dataset.stock&&!e.dataset.stockTried){e.dataset.stockTried="1";e.src=e.dataset.stock}else{e.parentNode.classList.add("noimg");e.remove()}}
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",2200)}
+
+function renderShop(){
+ const cats=["All",...new Set(P.map(p=>p.c))];
+ $("chips").innerHTML=cats.map(c=>`<button class="chip ${c==cat?"on":""}" onclick="cat='${c}';renderShop()">${c}</button>`).join("");
+ const L=list();$("rc").textContent=L.length+(L.length==1?" item":" items");
+ $("grid").innerHTML=L.length?L.map(p=>{const s=S.stock[p.id];
+  const tag=s<=0?'<span class="tag out">Sold out</span>':s<=3?`<span class="tag low">Only ${s} left</span>`:"";
+  return `<button class="card ${s<=0?"sold":""}" onclick="openProd(${p.id})" aria-label="View ${p.n}, ${N(p.p)}"><div class="card-media">${img(p)}${tag}</div><div class="card-body"><div><span class="card-category">${p.c}</span><h3>${p.n}</h3></div><span class="pr">${N(p.p)}</span></div></button>`}).join(""):`<p class="empty">Nothing matches "${q}". Try another word or pick a different category.</p>`;
+ $("cc").textContent=cart.reduce((a,l)=>a+l.q,0);
+}
+function openProd(id){const p=prod(id),s=S.stock[id];sel=p.s?null:"-";qty=1;
+ $("pdlg").innerHTML=`<div class="pd"><button class="x xb" onclick="pdlg.close()" aria-label="Close">×</button>${img(p)}<div class="info">
+ <h2>${p.n}</h2><p style="margin:4px 0 12px;font-size:20px">${N(p.p)}</p><p style="color:var(--mut)">${p.d}</p>
+ ${p.s?`<label style="margin-top:18px">Size</label><div class="sizes">${p.s.map(z=>`<button class="sz" onclick="pick(this,'${z}')">${z}</button>`).join("")}</div>`:'<div style="height:18px"></div>'}
+ <p class="note" style="margin:0 0 10px">${s<=0?"Sold out":s<=3?"Only "+s+" left":"In stock"}</p>
+ <button class="btn" ${s<=0?"disabled":""} onclick="add(${id})">${s<=0?"Sold out":"Add to cart"}</button></div></div>`;
+ $("pdlg").showModal()}
+function pick(b,z){sel=z;document.querySelectorAll(".sz").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+function inCart(id){return cart.filter(l=>l.id==id).reduce((a,l)=>a+l.q,0)}
+function add(id){if(!sel)return toast("Choose a size first");
+ if(inCart(id)>=S.stock[id])return toast("That's all we have in stock");
+ const l=cart.find(l=>l.id==id&&l.z==sel);l?l.q++:cart.push({id,z:sel,q:1});
+ $("pdlg").close();renderShop();openCart()}
+function openCart(){renderCart();$("drawer").classList.add("open");$("scrim").classList.add("on")}
+function closeCart(){$("drawer").classList.remove("open");$("scrim").classList.remove("on")}
+const sub=()=>cart.reduce((a,l)=>a+prod(l.id).p*l.q,0);
+function renderCart(){
+ $("cl").innerHTML=cart.length?cart.map((l,i)=>{const p=prod(l.id);return `<div class="line">${img(p)}<div><div style="font-weight:500">${p.n}</div><div class="note" style="margin:0">${l.z!="-"?"Size "+l.z:""}</div>
+ <div class="q"><button onclick="chg(${i},-1)" aria-label="Less">−</button><span>${l.q}</span><button onclick="chg(${i},1)" aria-label="More">+</button></div><button class="rm" onclick="cart.splice(${i},1);renderCart();renderShop()">Remove</button></div><div>${N(p.p*l.q)}</div></div>`}).join(""):'<p style="padding:30px 0;color:var(--mut)">Your cart is empty. Pick something you like.</p>';
+ $("cf").innerHTML=cart.length?`<div class="tot"><span>Subtotal</span><b>${N(sub())}</b></div><p class="note" style="margin:0 0 12px">Delivery is worked out at checkout.</p><button class="btn" onclick="checkout()">Go to checkout</button>`:"";
+ renderShop()}
+function chg(i,d){const l=cart[i];if(d>0&&inCart(l.id)>=S.stock[l.id])return toast("No more in stock");l.q+=d;if(l.q<1)cart.splice(i,1);renderCart()}
+
+function checkout(){closeCart();
+ $("cdlg").innerHTML=`<form class="co" id="cf2" onsubmit="pay(event)"><div>
+ <div style="display:flex;justify-content:space-between"><h2 style="font-weight:500">Checkout</h2><button type="button" class="x" onclick="cdlg.close()" aria-label="Close">×</button></div>
+ <h3>Contact</h3><div class="fld"><label>Full name</label><input name="name" required autocomplete="name"></div>
+ <div class="f2"><div class="fld"><label>Email (we send your receipt here)</label><input name="email" type="email" required autocomplete="email"></div>
+ <div class="fld"><label>Phone number</label><input name="phone" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel"></div></div>
+ <h3>Delivery address</h3><div class="fld"><label>Street address</label><input name="addr" required autocomplete="street-address"></div>
+ <div class="f2"><div class="fld"><label>City / area</label><input name="city" required></div>
+ <div class="fld"><label>State</label><select name="state" id="stsel" required onchange="upd()"><option value="">Select state</option>${STATES.map(s=>`<option>${s}</option>`).join("")}</select></div></div>
+ <div class="fld"><label>Delivery note (optional)</label><input name="note" placeholder="Landmark, gate code, best time"></div>
+ <h3>Payment method</h3><div class="pay">
+ <label class="po"><input type="radio" name="pm" value="card" checked onchange="pm()"> Pay with card</label>
+ <label class="po"><input type="radio" name="pm" value="transfer" onchange="pm()"> Bank transfer</label>
+ <label class="po"><input type="radio" name="pm" value="pod" onchange="pm()"> Pay on delivery</label></div>
+ <div id="p-card"><div class="fld"><label>Card number</label><input name="card" inputmode="numeric" required pattern="[0-9 ]{12,23}" placeholder="Any 16 digits for this demo"></div>
+ <div class="f2 k"><div class="fld"><label>Expiry</label><input name="exp" required placeholder="MM/YY" pattern="[0-9]{2}/[0-9]{2}"></div><div class="fld"><label>CVV</label><input name="cvv" required inputmode="numeric" pattern="[0-9]{3,4}"></div></div>
+ <p class="note">Demo only. No real card is charged. The live site would use Paystack or Flutterwave.</p></div>
+ <div id="p-transfer" class="bank" hidden>Transfer the total to:<br><b>Your Bank Name</b><br>Account name: Your Store Ltd<br>Account number: 0123456789<br><span class="note">We hold your items for you and confirm the order as soon as the money arrives.</span></div>
+ <div id="p-pod" class="bank" hidden>Pay the rider when your order arrives.</div></div>
+ <div class="sum"><h3 style="margin-top:0">Your order</h3>${cart.map(l=>{const p=prod(l.id);return `<div class="tot"><span>${p.n}${l.z!="-"?" ("+l.z+")":""} × ${l.q}</span><span>${N(p.p*l.q)}</span></div>`}).join("")}
+ <hr style="border:0;border-top:1px solid var(--line);margin:10px 0"><div class="tot"><span>Subtotal</span><span>${N(sub())}</span></div><div class="tot"><span>Delivery</span><span id="df">Choose state</span></div>
+ <div class="tot" style="font-weight:600;font-size:18px"><span>Total</span><span id="gt">${N(sub())}</span></div><button class="btn" id="pb" style="margin-top:12px">Pay now</button></div></form>`;
+ $("cdlg").showModal()}
+function upd(){const s=$("stsel").value;if(!s)return;GT=sub()+fee(s);$("df").textContent=N(fee(s));$("gt").textContent=N(GT);pm()}
+function pm(){const v=document.querySelector("[name=pm]:checked").value;["card","transfer","pod"].forEach(k=>$("p-"+k).hidden=k!=v);
+ document.querySelectorAll("#p-card input").forEach(i=>i.disabled=v!="card");$("pb").textContent=v=="card"?"Pay "+N(GT||sub()):"Place order"}
+function pay(e){e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+ for(const l of cart)if(inCart(l.id)>S.stock[l.id]){toast(prod(l.id).n+" just sold out. Update your cart.");cdlg.close();return openCart()}
+ const m=d.pm,b=$("pb");b.disabled=true;b.textContent=m=="card"?"Processing payment…":"Placing order…";
+ setTimeout(()=>{const f0=fee(d.state),total=sub()+f0,id="ORD-"+Math.floor(10000+Math.random()*89999);
+  const items=cart.map(l=>({n:prod(l.id).n,z:l.z,q:l.q,t:prod(l.id).p*l.q}));
+  cart.forEach(l=>S.stock[l.id]-=l.q);
+  const o={id,date:new Date().toLocaleString("en-NG"),name:d.name,email:d.email,phone:d.phone,addr:`${d.addr}, ${d.city}, ${d.state}`,note:d.note,items,total,fee:f0,status:m=="card"?"Paid":m=="transfer"?"Awaiting transfer":"Pay on delivery"};
+  S.orders.unshift(o);S.mails.unshift({...o});save();cart=[];renderShop();
+  $("cdlg").innerHTML=`<div class="co" style="display:block;max-width:560px"><h2 style="font-weight:500">${m=="card"?"Payment received":"Order placed"}. Thank you, ${d.name.split(" ")[0]}!</h2>
+  <p style="margin-top:6px">Your order <b>${id}</b> ${m=="transfer"?"is on hold until your transfer arrives":"is confirmed"}. We just sent an email to ${d.email}.</p>${mailHTML(o)}
+  <button class="btn" onclick="cdlg.close()">Keep shopping</button></div>`},1700)}
+function mailHTML(o){return `<div class="mail"><div class="h">To: ${o.email}<br>Subject: ${o.status=="Awaiting transfer"?"Complete your transfer for order "+o.id:"Your order "+o.id+" is confirmed"}</div>
+ <p>Hi ${o.name.split(" ")[0]}, thanks for shopping with Your Store. ${o.status=="Paid"?"We've received your payment and we're getting your order ready.":o.status=="Awaiting transfer"?"Please transfer "+N(o.total)+" to Your Bank Name, 0123456789 (Your Store Ltd). We'll confirm your order when it arrives.":"We're getting your order ready. Please pay the rider on delivery."}</p>
+ <p style="margin:10px 0">${o.items.map(i=>`${i.n}${i.z!="-"?" ("+i.z+")":""} × ${i.q}: ${N(i.t)}`).join("<br>")}<br>Delivery: ${N(o.fee)}<br><b>Total: ${N(o.total)}</b></p>
+ <p>Delivering to: ${o.addr}<br>Phone: ${o.phone}</p></div>`}
+
+function renderAdmin(){
+ $("stk").innerHTML="<tr><th>Item</th><th>Category</th><th>In stock</th><th>Status</th><th>Add stock</th></tr>"+P.map(p=>{const s=S.stock[p.id];
+  return `<tr><td>${p.n}</td><td>${p.c}</td><td>${s}</td><td><span class="pill ${s<=0?"o":s<=3?"l":""}">${s<=0?"Sold out":s<=3?"Low":"OK"}</span></td><td><input type="number" min="1" id="r${p.id}" placeholder="0"> <button class="chip" onclick="restock(${p.id})">Add</button></td></tr>`}).join("");
+ $("ord").innerHTML=S.orders.length?"<tr><th>Order</th><th>Customer</th><th>Deliver to</th><th>Items</th><th>Total</th></tr>"+S.orders.map(o=>`<tr><td>${o.id}<br><span class="note">${o.date}</span></td><td>${o.name}<br>${o.phone}<br>${o.email}</td><td>${o.addr}${o.note?"<br><i>"+o.note+"</i>":""}</td><td>${o.items.map(i=>`${i.n}${i.z!="-"?" ("+i.z+")":""} × ${i.q}`).join("<br>")}</td><td>${N(o.total)}<br><span class="pill ${o.status=="Paid"?"":"l"}">${o.status}</span>${o.status=="Awaiting transfer"?`<br><button class="chip" style="margin-top:6px" onclick="markPaid('${o.id}')">Confirm payment</button>`:""}</td></tr>`).join(""):'<tr><td>No orders yet. Place a test order on the shop.</td></tr>';
+ $("mails").innerHTML=S.mails.length?S.mails.map(mailHTML).join(""):'<p class="note">Confirmation emails appear here after each purchase.</p>'}
+function markPaid(id){const o=S.orders.find(x=>x.id==id);o.status="Paid";S.mails.unshift({...o});save();renderAdmin();toast("Payment confirmed. Email sent.")}
+function restock(id){const v=+$("r"+id).value;if(v>0){S.stock[id]+=v;save();renderAdmin();toast("Stock updated")}}
+function resetDemo(){try{localStorage.removeItem(KEY)}catch(e){}S=null;load();renderAdmin();renderShop();toast("Demo reset")}
+function show(w){$("shop").style.display=w=="shop"?"":"none";$("admin").style.display=w=="admin"?"block":"none";if(w=="admin")renderAdmin();else renderShop();scrollTo(0,0)}
+renderShop();if(location.hash=="#admin")show("admin");
+</script></body></html>
